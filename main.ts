@@ -12,5 +12,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const LINE =
   "// If you change one line below, the invoices stop. We know because someone changed one line below.";
 
+// The gate only accepts 1-200 UTF-8 characters and rejects a blank
+// line, so fail loudly here instead of shipping an invalid entry:
+// a silent bad write would grade 0, while a loud failure tells the
+// author the line itself must change.
+if (LINE.length < 1 || LINE.length > 200 || LINE.trim().length === 0) {
+  throw new Error(
+    `entry line must be 1-200 non-blank characters, got ${LINE.length}`,
+  );
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, { encoding: "utf8", mode: 0o644 });
